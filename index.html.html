@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Kecermatan Pro - Gabungan</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f8f9fa;
+            --dark-blue: #2c3e50;
+            --darker-blue: #1e272e;
+            --success-green: #2ecc71;
+            --error-red: #e74c3c;
+            --accent-blue: #3498db;
+            --white: #ffffff;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--dark-blue); 
+            margin: 0; 
+            padding: 20px; 
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        /* --- MENU SCREEN STYLES --- */
+        #menu-screen {
+            background: var(--white);
+            padding: 45px 35px;
+            border-radius: 16px;
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        #menu-screen h1 {
+            margin-top: 0;
+            color: var(--darker-blue);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        #menu-screen p {
+            color: #7f8c8d;
+            margin-bottom: 35px;
+            font-size: 1.05rem;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .mode-btn {
+            background: #f8f9fa;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--accent-blue);
+            background: #ebf5fb;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.2);
+        }
+
+        .mode-icon {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+
+        .mode-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--darker-blue);
+        }
+
+        .mode-desc {
+            font-size: 0.85rem;
+            color: #636e72;
+        }
+        
+        /* --- GAME CONTAINER STYLES --- */
+        #game-container { 
+            display: none;
+            background: white; 
+            padding: 35px; 
+            border-radius: 15px; 
+            text-align: center; 
+            width: 100%; 
+            max-width: 700px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-back {
+            background: #ecf0f1;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #2c3e50;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #bdc3c7;
+        }
+
+        .mode-badge {
+            background: var(--dark-blue);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .stats { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-bottom: 25px; 
+            font-weight: bold; 
+            border-bottom: 2px solid #eee; 
+            border-top: 2px solid #eee;
+            padding: 15px 0; 
+            font-size: 1.1rem; 
+        }
+
+        .timer-text {
+            color: var(--error-red);
+        }
+
+        /* Grid Soal Master */
+        .main-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            border: 2px solid #333; 
+            margin-bottom: 30px; 
+            background: #fff; 
+            border-radius: 8px; 
+            overflow: hidden; 
+        }
+
+        .grid-item { 
+            border-right: 1px solid #ddd; 
+            padding: 18px 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        .grid-item:last-child {
+            border-right: none;
+        }
+
+        .symbol-style { 
+            font-size: 3rem; 
+            filter: grayscale(100%) contrast(150%); 
+            line-height: 1.1; 
+        }
+
+        .letter-style {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #1e272e;
+            line-height: 1.1;
+        }
+
+        .label { 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            margin-top: 10px; 
+            border-top: 2px solid #333; 
+            background: #f1f2f6;
+            width: 100%; 
+            padding-top: 8px; 
+            padding-bottom: 4px;
+        }
+
+        /* Kotak Pertanyaan */
+        .question-box { 
+            display: inline-flex; 
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #333; 
+            padding: 20px 30px; 
+            margin-bottom: 30px; 
+            gap: 20px; 
+            background: #f8f9fa; 
+            border-radius: 10px; 
+            min-width: 260px;
+            min-height: 60px;
+        }
+
+        .question-letter {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: 8px;
+            color: #2c3e50;
+        }
+
+        /* Tombol Jawaban */
+        .answer-container { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 12px; 
+            width: 100%; 
+        }
+
+        .btn-ans { 
+            padding: 16px; 
+            border: 2px solid #333; 
+            background: white; 
+            cursor: pointer; 
+            font-size: 1.4rem; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            transition: 0.15s; 
+            user-select: none;
+        }
+
+        .btn-ans:hover { 
+            background: #333; 
+            color: #fff; 
+        }
+
+        .btn-ans:active {
+            transform: scale(0.95);
+        }
+
+        /* --- RESULT SCREEN STYLES --- */
+        #result-screen { 
+            display: none; 
+            width: 100%; 
+            max-width: 750px; 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .result-header { text-align: center; margin-bottom: 25px; }
+        .result-header h2 { color: #333; letter-spacing: 1px; font-weight: 800; margin-bottom: 5px; }
+        .result-subtitle { color: #7f8c8d; font-weight: bold; font-size: 0.95rem; }
+
+        .summary-boxes { display: flex; justify-content: center; gap: 60px; margin-bottom: 35px; background: #f8f9fa; padding: 20px; border-radius: 12px; }
+        .summary-item { text-align: center; }
+        .summary-label { font-size: 0.9rem; color: #7f8c8d; text-transform: uppercase; font-weight: bold; margin-bottom: 5px; }
+        .summary-value { font-size: 3rem; font-weight: 800; }
+        .val-benar { color: var(--success-green); }
+        .val-salah { color: var(--error-red); }
+
+        .chart-container { margin-bottom: 35px; padding: 20px; background: #fafafa; border-radius: 15px; height: 280px; }
+
+        table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.05); }
+        th { background-color: #34495e; color: white; padding: 14px; text-transform: uppercase; font-size: 0.9rem; }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid #eee; font-weight: 500; }
+        tr.total-row { background-color: #f1f2f6; font-weight: 800; font-size: 1.05rem; }
+        .col-benar { color: var(--success-green); font-weight: bold; }
+        .col-salah { color: var(--error-red); font-weight: bold; }
+
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-restart { 
+            padding: 15px 30px; cursor: pointer; background: var(--success-green); 
+            color: white; border: none; font-weight: bold; font-size: 1rem; border-radius: 50px;
+            transition: 0.3s;
+        }
+        .btn-menu {
+            padding: 15px 30px; cursor: pointer; background: var(--dark-blue); 
+            color: white; border: none; font-weight: bold; font-size: 1rem; border-radius: 50px;
+            transition: 0.3s;
+        }
+        .btn-restart:hover, .btn-menu:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* Overlay Istirahat */
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.92); display: none; justify-content: center; 
+            align-items: center; flex-direction: column; font-size: 3rem; 
+            font-weight: bold; z-index: 100; color: #fff; 
+        }
+
+        @media (max-width: 600px) {
+            .mode-cards { grid-template-columns: 1fr; }
+            .symbol-style, .letter-style { font-size: 2.2rem; }
+            .question-box { padding: 15px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LAYAR PILIHAN MODE TES -->
+    <div id="menu-screen">
+        <h1>TES KECERMATAN</h1>
+        <p>Silakan pilih jenis tes kecermatan yang ingin Anda kerjakan:</p>
+        
+        <div class="mode-cards">
+            <button class="mode-btn" onclick="startTest('huruf')">
+                <div class="mode-icon">🔤</div>
+                <div class="mode-title">Tes Huruf</div>
+                <div class="mode-desc">Kombinasi 5 huruf acak alfabet (A - Z)</div>
+            </button>
+
+            <button class="mode-btn" onclick="startTest('gambar')">
+                <div class="mode-icon">🪧</div>
+                <div class="mode-title">Tes Gambar</div>
+                <div class="mode-desc">Kombinasi 5 simbol</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. LAYAR UTAMA TES -->
+    <div id="game-container">
+        <div class="top-bar">
+            <button class="btn-back" onclick="backToMenu()">← Ganti Mode</button>
+            <span class="mode-badge" id="mode-badge">MODE: HURUF</span>
+        </div>
+
+        <div class="stats">
+            <div>SESI: <span id="current-session">1</span>/10</div>
+            <div>WAKTU: <span id="timer" class="timer-text">60</span>s</div>
+            <div>SKOR: <span id="score">0</span></div>
+        </div>
+
+        <div class="main-grid" id="main-grid"></div>
+        <div class="question-box" id="question-box"></div>
+
+        <div class="answer-container">
+            <button class="btn-ans" onclick="checkAnswer('A')">A</button>
+            <button class="btn-ans" onclick="checkAnswer('B')">B</button>
+            <button class="btn-ans" onclick="checkAnswer('C')">C</button>
+            <button class="btn-ans" onclick="checkAnswer('D')">D</button>
+            <button class="btn-ans" onclick="checkAnswer('E')">E</button>
+        </div>
+    </div>
+
+    <!-- 3. LAYAR HASIL AKHIR -->
+    <div id="result-screen">
+        <div class="result-header">
+            <h2>HASIL AKHIR TES KECERMATAN</h2>
+            <div class="result-subtitle" id="result-mode-label">Kategori: Tes Huruf</div>
+        </div>
+
+        <div class="summary-boxes">
+            <div class="summary-item">
+                <div class="summary-label">Total Benar</div>
+                <div id="total-benar-hero" class="summary-value val-benar">0</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Total Salah</div>
+                <div id="total-salah-hero" class="summary-value val-salah">0</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <table id="resultTable">
+            <thead>
+                <tr>
+                    <th>Sesi</th>
+                    <th>Benar</th>
+                    <th>Salah</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td>TOTAL</td>
+                    <td id="table-total-benar" class="col-benar">0</td>
+                    <td id="table-total-salah" class="col-salah">0</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="result-actions">
+            <button class="btn-restart" onclick="restartCurrentMode()">Ulangi Tes Ini</button>
+            <button class="btn-menu" onclick="backToMenu()">Pilih Tes Lain</button>
+        </div>
+    </div>
+
+    <!-- OVERLAY ISTIRAHAT ANTAR SESI -->
+    <div id="break-overlay" class="overlay">
+        <div style="letter-spacing: 8px; font-size: 1.5rem;">ISTIRAHAT</div>
+        <div id="break-timer" style="font-size: 7rem; margin: 10px 0; color: #f39c12;">5</div>
+        <div id="break-subtitle" style="font-size: 1.1rem; text-transform: uppercase; font-weight: normal;">Siapkan Fokus Anda</div>
+    </div>
+
+    <script>
+        // Data Master Huruf & Gambar
+        const allLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        const symbolGroups = [
+            ['🚷', '🚯', '🚳', '🔞', '📵'],
+            ['😄', '😁', '🙂', '🙃', '🙁'],
+            ['🎬', '🎸', '🎯', '🛟', '🛞'],
+            ['✈️', '🚊', '🚌', '🚙', '🚤'],
+            ['🫍', '🦉', '🦖', '🦜', '🦞'],
+            ['🧢', '🧤', '🧥', '🧦', '🥾'],
+            ['🤘', '🤝', '🤞', '🤙', '🤚'],
+            ['♿', '🚦', '🚫', '⛔', '⚠️'],
+            ['♟', '♠', '♣', '♥', '♦'],
+            ['📺', '📞', '🎱', '🎓', '🎒']
+        ];
+
+        const labels = ['A', 'B', 'C', 'D', 'E'];
+        const maxSessions = 10;
+
+        // State Aplikasi
+        let testMode = 'huruf'; // 'huruf' atau 'gambar'
+        let sessionGroupsOrder = [];
+        let currentSession = 1;
+        let timeLeft = 60;
+        let timerInterval = null;
+        let breakInterval = null;
+        let sessionData = [];
+        let currentCorrectAnswer = "";
+        let sessionCorrect = 0;
+        let sessionWrong = 0;
+        let currentMasterItems = [];
+        let isProcessing = false;
+        let resultChartInstance = null;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Memulai Tes berdasarkan pilihan user
+        function startTest(selectedMode) {
+            testMode = selectedMode;
+            
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+
+            const badge = document.getElementById('mode-badge');
+            badge.innerText = testMode === 'huruf' ? 'MODE: TES HURUF' : 'MODE: TES GAMBAR';
+
+            prepareNewRun();
+        }
+
+        function backToMenu() {
+            clearInterval(timerInterval);
+            clearInterval(breakInterval);
+            document.getElementById('break-overlay').style.display = 'none';
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('menu-screen').style.display = 'block';
+        }
+
+        function restartCurrentMode() {
+            startTest(testMode);
+        }
+
+        function prepareNewRun() {
+            clearInterval(timerInterval);
+            clearInterval(breakInterval);
+
+            if (testMode === 'gambar') {
+                sessionGroupsOrder = shuffleArray(symbolGroups);
+            }
+
+            currentSession = 1;
+            sessionData = [];
+            sessionCorrect = 0;
+            sessionWrong = 0;
+
+            document.getElementById('current-session').innerText = currentSession;
+            document.getElementById('score').innerText = "0";
+
+            initSession();
+        }
+
+        function initSession() {
+            // Tentukan 5 item master untuk sesi ini
+            if (testMode === 'huruf') {
+                currentMasterItems = shuffleArray(allLetters).slice(0, 5);
+            } else {
+                currentMasterItems = [...sessionGroupsOrder[currentSession - 1]];
+            }
+
+            // Render kolom master A - E
+            const mainGrid = document.getElementById('main-grid');
+            mainGrid.innerHTML = '';
+            currentMasterItems.forEach((item, index) => {
+                const itemClass = testMode === 'huruf' ? 'letter-style' : 'symbol-style';
+                mainGrid.innerHTML += `
+                    <div class="grid-item">
+                        <div class="${itemClass}">${item}</div>
+                        <div class="label">${labels[index]}</div>
+                    </div>`;
+            });
+
+            generateQuestion();
+            startTimer();
+        }
+
+        function generateQuestion() {
+            const missingIndex = Math.floor(Math.random() * 5);
+            currentCorrectAnswer = labels[missingIndex];
+            
+            let questionItems = currentMasterItems.filter((_, i) => i !== missingIndex);
+            questionItems = shuffleArray(questionItems);
+
+            const qBox = document.getElementById('question-box');
+            qBox.innerHTML = '';
+
+            if (testMode === 'huruf') {
+                qBox.innerHTML = `<div class="question-letter">${questionItems.join('')}</div>`;
+            } else {
+                questionItems.forEach(sym => {
+                    qBox.innerHTML += `<div class="symbol-style">${sym}</div>`;
+                });
+            }
+        }
+
+        function checkAnswer(choice) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            if (choice === currentCorrectAnswer) {
+                sessionCorrect++;
+            } else {
+                sessionWrong++;
+            }
+
+            document.getElementById('score').innerText = sessionCorrect;
+            generateQuestion();
+
+            setTimeout(() => { isProcessing = false; }, 100);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            document.getElementById('timer').innerText = timeLeft;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endSession();
+                }
+            }, 1000);
+        }
+
+        function endSession() {
+            sessionData.push({ 
+                session: currentSession, 
+                correct: sessionCorrect, 
+                wrong: sessionWrong 
+            });
+
+            if (currentSession < maxSessions) {
+                showBreak();
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function showBreak() {
+            let breakTime = 5;
+            const overlay = document.getElementById('break-overlay');
+            const bTimer = document.getElementById('break-timer');
+            const bSub = document.getElementById('break-subtitle');
+
+            bSub.innerText = testMode === 'huruf' 
+                ? 'Menyiapkan huruf master baru...' 
+                : 'Menyiapkan simbol master baru...';
+
+            overlay.style.display = 'flex';
+            bTimer.innerText = breakTime;
+            
+            breakInterval = setInterval(() => {
+                breakTime--;
+                bTimer.innerText = breakTime;
+                if (breakTime <= 0) {
+                    clearInterval(breakInterval);
+                    overlay.style.display = 'none';
+                    nextSession();
+                }
+            }, 1000);
+        }
+
+        function nextSession() {
+            currentSession++;
+            sessionCorrect = 0;
+            sessionWrong = 0;
+            document.getElementById('current-session').innerText = currentSession;
+            document.getElementById('score').innerText = "0";
+            initSession();
+        }
+
+        function showFinalResult() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+
+            document.getElementById('result-mode-label').innerText = 
+                testMode === 'huruf' ? 'Kategori: Tes Kecermatan Huruf' : 'Kategori: Tes Kecermatan Gambar';
+
+            const tableBody = document.querySelector('#resultTable tbody');
+            tableBody.innerHTML = '';
+            let overallCorrect = 0;
+            let overallWrong = 0;
+            
+            const correctData = [];
+            const wrongData = [];
+
+            sessionData.forEach(data => {
+                overallCorrect += data.correct;
+                overallWrong += data.wrong;
+
+                tableBody.innerHTML += `<tr>
+                    <td>Sesi ${data.session}</td>
+                    <td class="col-benar">${data.correct}</td>
+                    <td class="col-salah">${data.wrong}</td>
+                </tr>`;
+                
+                correctData.push(data.correct);
+                wrongData.push(data.wrong);
+            });
+
+            document.getElementById('total-benar-hero').innerText = overallCorrect;
+            document.getElementById('total-salah-hero').innerText = overallWrong;
+            document.getElementById('table-total-benar').innerText = overallCorrect;
+            document.getElementById('table-total-salah').innerText = overallWrong;
+
+            const ctx = document.getElementById('resultChart').getContext('2d');
+            if (resultChartInstance) {
+                resultChartInstance.destroy();
+            }
+            resultChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sessionData.map(d => 'S' + d.session),
+                    datasets: [
+                        {
+                            label: 'Benar',
+                            data: correctData,
+                            backgroundColor: '#2ecc71',
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'Salah',
+                            data: wrongData,
+                            backgroundColor: '#e74c3c',
+                            borderRadius: 5,
+                        }
+                    ]
+                },
+                options: { 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
