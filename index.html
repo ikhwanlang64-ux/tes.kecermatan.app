@@ -71,13 +71,16 @@
             flex-direction: column;
             align-items: center;
             gap: 12px;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .mode-btn:hover {
-            border-color: var(--accent-blue);
-            background: #ebf5fb;
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.2);
+        @media (hover: hover) {
+            .mode-btn:hover {
+                border-color: var(--accent-blue);
+                background: #ebf5fb;
+                transform: translateY(-4px);
+                box-shadow: 0 8px 20px rgba(52, 152, 219, 0.2);
+            }
         }
 
         .mode-icon {
@@ -126,10 +129,13 @@
             cursor: pointer;
             font-size: 0.85rem;
             transition: 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .btn-back:hover {
-            background: #bdc3c7;
+        @media (hover: hover) {
+            .btn-back:hover {
+                background: #bdc3c7;
+            }
         }
 
         .mode-badge {
@@ -238,20 +244,35 @@
             padding: 16px; 
             border: 2px solid #333; 
             background: white; 
+            color: #333;
             cursor: pointer; 
             font-size: 1.4rem; 
             font-weight: bold; 
             border-radius: 8px; 
-            transition: 0.15s; 
+            transition: transform 0.1s ease, background-color 0.1s ease, color 0.1s ease; 
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
         }
 
-        .btn-ans:hover { 
-            background: #333; 
-            color: #fff; 
+        .btn-ans:focus,
+        .btn-ans:focus-visible {
+            background: white;
+            color: #333;
+            outline: none;
+        }
+
+        @media (hover: hover) {
+            .btn-ans:hover { 
+                background: #333; 
+                color: #fff; 
+            }
         }
 
         .btn-ans:active {
+            background: #333;
+            color: #fff;
             transform: scale(0.95);
         }
 
@@ -297,13 +318,17 @@
             padding: 15px 30px; cursor: pointer; background: var(--success-green); 
             color: white; border: none; font-weight: bold; font-size: 1rem; border-radius: 50px;
             transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
         .btn-menu {
             padding: 15px 30px; cursor: pointer; background: var(--dark-blue); 
             color: white; border: none; font-weight: bold; font-size: 1rem; border-radius: 50px;
             transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
-        .btn-restart:hover, .btn-menu:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        @media (hover: hover) {
+            .btn-restart:hover, .btn-menu:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        }
 
         /* Overlay Istirahat */
         .overlay { 
@@ -328,16 +353,16 @@
         <p>Silakan pilih jenis tes kecermatan yang ingin Anda kerjakan:</p>
         
         <div class="mode-cards">
-            <button class="mode-btn" onclick="startTest('huruf')">
+            <button type="button" class="mode-btn" onclick="startTest('huruf', this)">
                 <div class="mode-icon">🔤</div>
                 <div class="mode-title">Tes Huruf</div>
                 <div class="mode-desc">Kombinasi 5 huruf acak alfabet (A - Z)</div>
             </button>
 
-            <button class="mode-btn" onclick="startTest('gambar')">
-                <div class="mode-icon">🪧</div>
+            <button type="button" class="mode-btn" onclick="startTest('gambar', this)">
+                <div class="mode-icon">🎯</div>
                 <div class="mode-title">Tes Gambar</div>
-                <div class="mode-desc">Kombinasi 5 simbol</div>
+                <div class="mode-desc">Kombinasi 5 simbol & gambar monokrom</div>
             </button>
         </div>
     </div>
@@ -345,7 +370,7 @@
     <!-- 2. LAYAR UTAMA TES -->
     <div id="game-container">
         <div class="top-bar">
-            <button class="btn-back" onclick="backToMenu()">← Ganti Mode</button>
+            <button type="button" class="btn-back" onclick="backToMenu(this)">← Ganti Mode</button>
             <span class="mode-badge" id="mode-badge">MODE: HURUF</span>
         </div>
 
@@ -359,11 +384,11 @@
         <div class="question-box" id="question-box"></div>
 
         <div class="answer-container">
-            <button class="btn-ans" onclick="checkAnswer('A')">A</button>
-            <button class="btn-ans" onclick="checkAnswer('B')">B</button>
-            <button class="btn-ans" onclick="checkAnswer('C')">C</button>
-            <button class="btn-ans" onclick="checkAnswer('D')">D</button>
-            <button class="btn-ans" onclick="checkAnswer('E')">E</button>
+            <button type="button" class="btn-ans" onclick="checkAnswer('A', this)">A</button>
+            <button type="button" class="btn-ans" onclick="checkAnswer('B', this)">B</button>
+            <button type="button" class="btn-ans" onclick="checkAnswer('C', this)">C</button>
+            <button type="button" class="btn-ans" onclick="checkAnswer('D', this)">D</button>
+            <button type="button" class="btn-ans" onclick="checkAnswer('E', this)">E</button>
         </div>
     </div>
 
@@ -408,8 +433,8 @@
         </table>
 
         <div class="result-actions">
-            <button class="btn-restart" onclick="restartCurrentMode()">Ulangi Tes Ini</button>
-            <button class="btn-menu" onclick="backToMenu()">Pilih Tes Lain</button>
+            <button type="button" class="btn-restart" onclick="restartCurrentMode(this)">Ulangi Tes Ini</button>
+            <button type="button" class="btn-menu" onclick="backToMenu(this)">Pilih Tes Lain</button>
         </div>
     </div>
 
@@ -421,7 +446,6 @@
     </div>
 
     <script>
-        // Data Master Huruf & Gambar
         const allLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
         const symbolGroups = [
             ['🚷', '🚯', '🚳', '🔞', '📵'],
@@ -439,8 +463,7 @@
         const labels = ['A', 'B', 'C', 'D', 'E'];
         const maxSessions = 10;
 
-        // State Aplikasi
-        let testMode = 'huruf'; // 'huruf' atau 'gambar'
+        let testMode = 'huruf';
         let sessionGroupsOrder = [];
         let currentSession = 1;
         let timeLeft = 60;
@@ -454,6 +477,12 @@
         let isProcessing = false;
         let resultChartInstance = null;
 
+        function clearButtonFocus(btn) {
+            if (btn && typeof btn.blur === 'function') {
+                btn.blur();
+            }
+        }
+
         function shuffleArray(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -463,8 +492,8 @@
             return copy;
         }
 
-        // Memulai Tes berdasarkan pilihan user
-        function startTest(selectedMode) {
+        function startTest(selectedMode, btn) {
+            clearButtonFocus(btn);
             testMode = selectedMode;
             
             document.getElementById('menu-screen').style.display = 'none';
@@ -477,7 +506,8 @@
             prepareNewRun();
         }
 
-        function backToMenu() {
+        function backToMenu(btn) {
+            clearButtonFocus(btn);
             clearInterval(timerInterval);
             clearInterval(breakInterval);
             document.getElementById('break-overlay').style.display = 'none';
@@ -486,7 +516,8 @@
             document.getElementById('menu-screen').style.display = 'block';
         }
 
-        function restartCurrentMode() {
+        function restartCurrentMode(btn) {
+            clearButtonFocus(btn);
             startTest(testMode);
         }
 
@@ -510,14 +541,12 @@
         }
 
         function initSession() {
-            // Tentukan 5 item master untuk sesi ini
             if (testMode === 'huruf') {
                 currentMasterItems = shuffleArray(allLetters).slice(0, 5);
             } else {
                 currentMasterItems = [...sessionGroupsOrder[currentSession - 1]];
             }
 
-            // Render kolom master A - E
             const mainGrid = document.getElementById('main-grid');
             mainGrid.innerHTML = '';
             currentMasterItems.forEach((item, index) => {
@@ -552,7 +581,8 @@
             }
         }
 
-        function checkAnswer(choice) {
+        function checkAnswer(choice, btn) {
+            clearButtonFocus(btn);
             if (isProcessing) return;
             isProcessing = true;
 
